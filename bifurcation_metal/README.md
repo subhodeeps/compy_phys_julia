@@ -2,7 +2,7 @@
 
 ![Bifurcation diagram](bifurcation.png)
 
-The [note](logistic.md) explains the map and the figure.
+This folder contains the code that computes the bifurcation diagram of the logistic map on the CPU and on the GPU. The map and the figure are explained in the [note](logistic.md).
 
 | File | Content |
 |---|---|
@@ -36,7 +36,7 @@ julia -t auto --project=. bifurcation_metal.jl 30     # then loads the CPU and t
 python plot.py bifurcation_metal.csv                  # draws bifurcation_metal.png
 ```
 
-With a number of seconds, the script repeats both calculations at the same time and logs their rates every 2 s. Run `mactop` in another window to see the load.
+If we give a number of seconds, the script repeats both calculations at the same time and logs their rates every 2 s. The load can be seen by running `mactop` in another window.
 
 On a MacBook Pro with an M5 (10 CPU cores, 10 GPU cores):
 
@@ -47,6 +47,6 @@ On a MacBook Pro with an M5 (10 CPU cores, 10 GPU cores):
 
 ## Precision on the GPU
 
-Apple GPUs have no Float64. In Float32 the orbits fall into short cycles, which changes the histogram: for the worst value of $\alpha$, 95% of the visits moved to other bins. More orbits do not help, because they fall into the same cycles.
+Since Apple GPUs have no Float64, we would have to use Float32, in which the orbits fall into short cycles. This changes the histogram, and for the worst value of $\alpha$ we found that 95% of the visits moved to other bins. More orbits do not help, because they fall into the same cycles.
 
 The kernel therefore stores each number as a sum of two Float32, which carries about 48 bits. The error of a product comes from a fused multiply-add. With this arithmetic the histograms of the GPU and the CPU differ by at most 4.5% for any $\alpha$. Two CPU runs over different parts of the same orbit differ by up to 5.9%, so the remainder is sampling noise.
